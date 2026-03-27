@@ -24,6 +24,7 @@ import { Media } from './pages/Media';
 import { MediaDetail } from './pages/MediaDetail';
 import { About } from './pages/About';
 import { Login } from './pages/Login';
+import { FirstSetup } from './pages/FirstSetup';
 
 // Admin pages
 import { AdminDashboard } from './pages/admin/Dashboard';
@@ -64,7 +65,7 @@ function FrontendLayout({ children }: { children: React.ReactNode }) {
     return (
       <div className="min-h-screen bg-gradient-to-b from-secondary to-background flex items-center justify-center px-4">
         <div className="text-center">
-          <p className="text-3xl text-primary">Stange for Jesus</p>
+          <p className="text-3xl text-primary">Your Website</p>
           <p className="text-muted-foreground mt-2">Laster nettsiden...</p>
         </div>
       </div>
@@ -89,7 +90,7 @@ export default function App() {
           <Routes>
             {/* Auth routes */}
             <Route path="/login" element={<Login />} />
-            <Route path="/setup" element={<Navigate to="/login" replace />} />
+            <Route path="/setup" element={<FirstSetup />} />
 
             {/* Frontend routes */}
             <Route

@@ -1,14 +1,11 @@
 import { useState, useEffect } from 'react';
 import { useData } from '../../context/DataContext';
 import { Save, Settings, Loader, Upload, X, Image as ImageIcon } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
-import { publicAnonKey } from '/utils/supabase/info';
 import { fetchFunctionApi } from '../../lib/functionApi';
 import { DEFAULT_THEME_VARS, THEME_VAR_DEFS } from '../../lib/themeVars';
 
 export function SiteSettings() {
   const { settings, updateSettings } = useData();
-  const { getAccessToken } = useAuth();
   const [formData, setFormData] = useState(settings);
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
@@ -44,21 +41,11 @@ export function SiteSettings() {
 
   const uploadImageAsset = async (file: File, endpoint: string, label: string) => {
     try {
-      const token = await getAccessToken();
-
-      if (!token) {
-        throw new Error('Innloggingen har utløpt. Logg inn på nytt og prøv igjen.');
-      }
-
       const uploadData = new FormData();
       uploadData.append('file', file);
 
       const response = await fetchFunctionApi(endpoint, {
         method: 'POST',
-        headers: {
-          apikey: publicAnonKey,
-          Authorization: `Bearer ${token}`,
-        },
         body: uploadData,
       });
 

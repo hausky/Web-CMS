@@ -1,6 +1,4 @@
 import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
-import { publicAnonKey } from '/utils/supabase/info';
-import { supabase } from '../lib/supabase';
 import { fetchFunctionApi } from '../lib/functionApi';
 import { useAuth } from './AuthContext';
 import { DEFAULT_THEME_VARS, mergeThemeVars, normalizeThemeVars, type ThemeVars } from '../lib/themeVars';
@@ -141,33 +139,33 @@ interface DataContextType {
 const DataContext = createContext<DataContextType | undefined>(undefined);
 
 const defaultSettings: SiteSettings = {
-  siteName: "Stange for Jesus",
-  siteSubtitle: "Husmenighet",
-  sharePreviewTitle: "Stange for Jesus",
-  sharePreviewDescription: "En husmenighet på Stange. Fellesskap, bønn og bibelstudium i hjem.",
+  siteName: "Your Website",
+  siteSubtitle: "Flexible website builder",
+  sharePreviewTitle: "Your Website",
+  sharePreviewDescription: "A flexible website powered by your CMS.",
   sharePreviewImageUrl: "",
-  heroTitle: "Velkommen til Stange for Jesus",
-  heroSubtitle: "En liten menighet med stort hjerte. Vi møtes i hjem for fellesskap, bønn og bibelstudium.",
+  heroTitle: "Build a site that fits your brand",
+  heroSubtitle: "Publish updates, events, media, and landing pages from one admin panel.",
   heroImageUrl: "https://images.unsplash.com/photo-1636077350194-2f86d7a859a6?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxob21lJTIwZmVsbG93c2hpcCUyMGxpdmluZyUyMHJvb20lMjBiaWJsZXxlbnwxfHx8fDE3NzA4OTczNTd8MA&ixlib=rb-4.1.0&q=80&w=1080",
-  welcomeTitle: "Hjertelig velkommen!",
-  welcomeText1: "Vi er en husmenighet på Stange som møtes i hjemmelige omgivelser for å dele livet sammen i Jesus. Her er det enkelt, varmt og personlig.",
-  welcomeText2: "Vi tror at kirke handler om relasjoner, ikke bygninger. Om du leter etter et sted hvor du kan være deg selv, vokse i troen, og oppleve ekte fellesskap - så er du velkommen hos oss!",
+  welcomeTitle: "Welcome",
+  welcomeText1: "Create a clear front page that explains who you are and what visitors should do next.",
+  welcomeText2: "This starter content is intentionally generic so you can adapt it to a business, agency, nonprofit, or community site.",
   welcomeImageUrl: "https://images.unsplash.com/photo-1758599543114-248f7211fddd?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxmcmllbmRseSUyMHBlb3BsZSUyMGNvZmZlZSUyMG1lZXRpbmd8ZW58MXx8fHwxNzcwODk3MzU4fDA&ixlib=rb-4.1.0&q=80&w=1080",
-  aboutTitle: "Hvem vi er",
-  aboutText1: "Stange for Jesus er en liten husmenighet som samles for å tilbe, studere Guds ord, og støtte hverandre i troen. Vi er en familie av troende som møtes i hjem i stedet for tradisjonelle kirkebygg.",
-  aboutText2: "Her er det enkelt, personlig og varmt. Vi tror at kirke handler om relasjoner og ekte fellesskap - ikke bygninger eller formell struktur. Alle er velkomne uansett hvor du er på din reise med Jesus.",
+  aboutTitle: "About your team",
+  aboutText1: "Use this section to explain your mission, values, and what makes your organization different.",
+  aboutText2: "Everything in this starter layout can be edited from the admin area, including colors, media, and page sections.",
   aboutHeroImageUrl: "https://images.unsplash.com/photo-1750797173143-538a9e0fa80f?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxob3VzZSUyMGNodXJjaCUyMGdhdGhlcmluZyUyMGludGltYXRlfGVufDF8fHx8MTc3MDg5NzM2Mnww&ixlib=rb-4.1.0&q=80&w=1080",
   aboutLeader1ImageUrl: "https://images.unsplash.com/photo-1605518589548-27b44b941b4e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxwYXN0b3IlMjBwcmVhY2hpbmclMjBjaHVyY2h8ZW58MXx8fHwxNzcwNTQxMTE0fDA&ixlib=rb-4.1.0&q=80&w=400",
   aboutLeader2ImageUrl: "https://images.unsplash.com/photo-1529070538774-1843cb3265df?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxiaWJsZSUyMHN0dWR5JTIwZ3JvdXB8ZW58MXx8fHwxNzcwNTcxMDU3fDA&ixlib=rb-4.1.0&q=80&w=400",
   aboutLeader3ImageUrl: "https://images.unsplash.com/photo-1622598379135-3a6b01f7a20a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjaHJpc3RpYW4lMjB3b3JzaGlwJTIwc21hbGwlMjBncm91cHxlbnwxfHx8fDE3NzA4OTczNjF8MA&ixlib=rb-4.1.0&q=80&w=1080",
-  footerAbout: "En husmenighet som tror på kjærlighet, fellesskap og enkelhet i Jesus.",
-  contactEmail: "kontakt@stangeforjesus.no",
-  contactPhone: "+47 XXX XX XXX",
-  contactAddress: "Vi møtes i hjem på Stange",
-  contactAddressDetails: "Kontakt oss for adresse",
-  meetingsSunday: "Søndagssamling: 11:00",
-  meetingsWednesday: "Onsdagsbønn: 19:00",
-  meetingsNote: "Vi møtes i hjem - kontakt oss for adresse",
+  footerAbout: "A flexible website that can be adapted to your organization.",
+  contactEmail: "hello@example.com",
+  contactPhone: "+47 000 00 000",
+  contactAddress: "Main office",
+  contactAddressDetails: "Street address and city",
+  meetingsSunday: "Primary meetup: 11:00",
+  meetingsWednesday: "Secondary meetup: 19:00",
+  meetingsNote: "Replace these defaults with your own schedule and contact details.",
   logoUrl: null,
   faviconUrl: null,
   themeVars: DEFAULT_THEME_VARS,
@@ -245,47 +243,11 @@ class ApiError extends Error {
 const isNotFoundError = (error: unknown) =>
   error instanceof ApiError && error.status === 404;
 
-async function getValidUserToken() {
-  const { data: { session } } = await supabase.auth.getSession();
-  const isExpiringSoon = (session?.expires_at ?? 0) * 1000 <= Date.now() + 30_000;
-
-  if (session?.access_token && !isExpiringSoon) {
-    return session.access_token;
-  }
-
-  const { data, error } = await supabase.auth.refreshSession();
-  if (error || !data.session?.access_token) {
-    throw new Error('Session expired. Please log in again.');
-  }
-
-  return data.session.access_token;
-}
-
-async function getOptionalUserToken() {
-  const { data: { session } } = await supabase.auth.getSession();
-  if (!session?.access_token) {
-    return null;
-  }
-
-  const isExpiringSoon = (session.expires_at ?? 0) * 1000 <= Date.now() + 30_000;
-  if (!isExpiringSoon) {
-    return session.access_token;
-  }
-
-  const { data, error } = await supabase.auth.refreshSession();
-  if (error || !data.session?.access_token) {
-    return null;
-  }
-
-  return data.session.access_token;
-}
-
 async function fetchAPI(endpoint: string, options?: RequestInit) {
-  const baseHeaders: HeadersInit = {
-    'Content-Type': 'application/json',
-    'apikey': publicAnonKey, // Supabase Edge Functions require apikey header
-    ...options?.headers,
-  };
+  const baseHeaders = new Headers(options?.headers);
+  if (options?.body && !(options.body instanceof FormData) && !baseHeaders.has('Content-Type')) {
+    baseHeaders.set('Content-Type', 'application/json');
+  }
 
   // Determine if this endpoint requires user authentication
   const method = options?.method?.toUpperCase() ?? 'GET';
@@ -296,42 +258,10 @@ async function fetchAPI(endpoint: string, options?: RequestInit) {
     endpoint.includes('/auth/') ||
     (endpoint.startsWith('/pages') && method !== 'GET');
 
-  const makeRequest = async (authToken?: string | null) => {
-    const headers = new Headers(baseHeaders);
-    if (authToken) {
-      headers.set('Authorization', `Bearer ${authToken}`);
-    }
-
-    return fetchFunctionApi(endpoint, {
-      ...options,
-      headers,
-    });
-  };
-
-  let response: Response;
-
-  if (requiresAuth) {
-    let token = await getValidUserToken();
-    response = await makeRequest(token);
-
-    // Session can be revoked between getSession and request; refresh once and retry.
-    if (response.status === 401) {
-      try {
-        const { data, error } = await supabase.auth.refreshSession();
-        if (error || !data.session?.access_token) {
-          throw new Error('Session expired. Please log in again.');
-        }
-        token = data.session.access_token;
-        response = await makeRequest(token);
-      } catch (refreshError) {
-        console.error('Auth refresh failed:', refreshError);
-      }
-    }
-  } else {
-    // Public endpoints should not depend on an end-user session.
-    // Using the anon JWT avoids "Missing authorization header" and avoids expired user JWTs.
-    response = await makeRequest(null);
-  }
+  const response = await fetchFunctionApi(endpoint, {
+    ...options,
+    headers: baseHeaders,
+  });
   
   if (!response.ok) {
     const error = await response.text();
@@ -350,7 +280,7 @@ async function fetchAPI(endpoint: string, options?: RequestInit) {
 }
 
 export function DataProvider({ children }: { children: ReactNode }) {
-  const { accessToken, loading: authLoading } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [initialData] = useState<CachedData | null>(() => loadCachedData());
   const [articles, setArticles] = useState<Article[]>(() => initialData?.articles || []);
   const [events, setEvents] = useState<Event[]>(() => initialData?.events || []);
@@ -469,7 +399,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       return;
     }
     refreshData();
-  }, [authLoading, accessToken]);
+  }, [authLoading, user?.id]);
 
   useEffect(() => {
     if (!settings) {
@@ -490,7 +420,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       return;
     }
 
-    const siteTitle = settings?.siteName?.trim() || 'Stange for Jesus';
+    const siteTitle = settings?.siteName?.trim() || 'Your Website';
     document.title = siteTitle;
 
     const existingFavicon = document.querySelector<HTMLLinkElement>('link[data-dynamic-favicon="true"]');
@@ -665,7 +595,7 @@ export function DataProvider({ children }: { children: ReactNode }) {
       }));
     } catch (error) {
       if (isNotFoundError(error)) {
-        throw new Error('Page builder API is not deployed yet. Deploy Edge Function changes first.');
+        throw new Error('Page builder API is not available yet. Deploy the new app server first.');
       }
       console.error('Error updating page:', error);
       throw error;

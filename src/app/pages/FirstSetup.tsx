@@ -1,7 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router';
 import { UserPlus, Loader, Mail, Lock, User as UserIcon, AlertCircle, CheckCircle, Shield } from 'lucide-react';
-import { publicAnonKey } from '/utils/supabase/info';
 import { Logo } from '../components/Logo';
 import { fetchFunctionApi } from '../lib/functionApi';
 
@@ -27,11 +26,7 @@ export function FirstSetup() {
   useEffect(() => {
     const checkForUsers = async () => {
       try {
-        const response = await fetchFunctionApi('/auth/bootstrap/status', {
-          headers: {
-            'apikey': publicAnonKey,
-          },
-        });
+        const response = await fetchFunctionApi('/bootstrap/status');
         
         if (response.ok) {
           const data = await response.json().catch(() => ({}));
@@ -69,11 +64,10 @@ export function FirstSetup() {
     try {
       setLoading(true);
       
-      const response = await fetchFunctionApi('/auth/bootstrap/signup', {
+      const response = await fetchFunctionApi('/bootstrap/admin', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'apikey': publicAnonKey,
         },
         body: JSON.stringify({
           email: formData.email,

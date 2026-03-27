@@ -42,7 +42,7 @@ export function Login() {
             <Logo className="w-20 h-20" />
           </div>
           <h1 className="text-3xl mb-2">Logg inn</h1>
-          <p className="text-muted-foreground">Admin-panel for Stange for Jesus</p>
+          <p className="text-muted-foreground">Admin-panel for nettstedet ditt</p>
         </div>
 
         {/* Login form */}

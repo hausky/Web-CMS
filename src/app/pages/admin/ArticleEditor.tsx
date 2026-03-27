@@ -6,14 +6,13 @@ import 'react-quill/dist/quill.snow.css';
 import { ArrowLeft, Save, Eye, Upload, Loader, X } from 'lucide-react';
 import { ImageWithFallback } from '../../components/figma/ImageWithFallback';
 import { useAuth } from '../../context/AuthContext';
-import { publicAnonKey } from '/utils/supabase/info';
 import { fetchFunctionApi } from '../../lib/functionApi';
 
 export function ArticleEditor() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { articles, addArticle, updateArticle } = useData();
-  const { accessToken, user } = useAuth();
+  const { user } = useAuth();
   
   const existingArticle = id ? articles.find(a => a.id === id) : null;
   
@@ -58,7 +57,7 @@ export function ArticleEditor() {
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || e.target.files.length === 0 || !accessToken) {
+    if (!e.target.files || e.target.files.length === 0) {
       return;
     }
 
@@ -72,10 +71,6 @@ export function ArticleEditor() {
 
       const response = await fetchFunctionApi('/upload/image', {
         method: 'POST',
-        headers: {
-          'apikey': publicAnonKey,
-          'Authorization': `Bearer ${accessToken}`,
-        },
         body: formData,
       });
 

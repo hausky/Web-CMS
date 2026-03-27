@@ -14,7 +14,6 @@ import {
   Save,
   X,
 } from 'lucide-react';
-import { publicAnonKey } from '/utils/supabase/info';
 import { useAuth } from '../../context/AuthContext';
 import { fetchFunctionApi } from '../../lib/functionApi';
 
@@ -34,7 +33,7 @@ interface ManagedUser {
 }
 
 export function UserManagement() {
-  const { getAccessToken, changePassword, user: currentUser } = useAuth();
+  const { changePassword, user: currentUser } = useAuth();
   const [showForm, setShowForm] = useState(false);
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState('');
@@ -66,32 +65,17 @@ export function UserManagement() {
     email: '',
     password: '',
   });
-  const getAuthorizedHeaders = async () => {
-    const token = await getAccessToken();
-    if (!token) {
-      throw new Error('Innloggingen har utløpt. Logg inn på nytt.');
-    }
-
-    return {
-      'Content-Type': 'application/json',
-      apikey: publicAnonKey,
-      Authorization: `Bearer ${token}`,
-    };
-  };
-
   const fetchUsers = async () => {
     try {
       setUsersLoading(true);
-      const headers = await getAuthorizedHeaders();
       const response = await fetchFunctionApi('/auth/users', {
         method: 'GET',
-        headers,
       });
 
       if (!response.ok) {
         if (response.status === 404) {
           throw new Error(
-            'Backend-endepunktet /auth/users finnes ikke i deployet Edge Function. Deploy siste backend-kode først.',
+            'Backend-endepunktet /auth/users finnes ikke i denne deployen ennå.',
           );
         }
         const errorData = await response.json().catch(() => ({}));
@@ -135,11 +119,11 @@ export function UserManagement() {
 
     try {
       setLoading(true);
-      const headers = await getAuthorizedHeaders();
-
       const response = await fetchFunctionApi('/auth/signup', {
         method: 'POST',
-        headers,
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({
           email: formData.email,
           password: formData.password,
@@ -191,10 +175,11 @@ export function UserManagement() {
 
     try {
       setUserActionLoading(`edit:${userId}`);
-      const headers = await getAuthorizedHeaders();
       const response = await fetchFunctionApi(`/auth/users/${userId}`, {
         method: 'PUT',
-        headers,
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({
           email: editData.email.trim(),
           name: editData.name.trim(),
@@ -251,10 +236,11 @@ export function UserManagement() {
 
     try {
       setUserActionLoading(`password:${userId}`);
-      const headers = await getAuthorizedHeaders();
       const response = await fetchFunctionApi(`/auth/users/${userId}/password`, {
         method: 'PUT',
-        headers,
+        headers: {
+          'Content-Type': 'application/json',
+        },
         body: JSON.stringify({ password: adminPasswordData.password }),
       });
 
@@ -285,10 +271,8 @@ export function UserManagement() {
 
     try {
       setUserActionLoading(`delete:${userId}`);
-      const headers = await getAuthorizedHeaders();
       const response = await fetchFunctionApi(`/auth/users/${userId}`, {
         method: 'DELETE',
-        headers,
       });
 
       if (!response.ok) {

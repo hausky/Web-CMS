@@ -4,8 +4,6 @@ import { useData } from '../../context/DataContext';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
 import { ArrowLeft, Save, Eye, Upload, Loader, X } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
-import { publicAnonKey } from '/utils/supabase/info';
 import { ImageWithFallback } from '../../components/figma/ImageWithFallback';
 import { fetchFunctionApi } from '../../lib/functionApi';
 
@@ -13,8 +11,6 @@ export function EventEditor() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { events, addEvent, updateEvent } = useData();
-  const { accessToken } = useAuth();
-  
   const existingEvent = id ? events.find(e => e.id === id) : null;
   
   const [title, setTitle] = useState(existingEvent?.title || '');
@@ -37,7 +33,7 @@ export function EventEditor() {
   };
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || e.target.files.length === 0 || !accessToken) {
+    if (!e.target.files || e.target.files.length === 0) {
       return;
     }
 
@@ -51,10 +47,6 @@ export function EventEditor() {
 
       const response = await fetchFunctionApi('/upload/image', {
         method: 'POST',
-        headers: {
-          apikey: publicAnonKey,
-          Authorization: `Bearer ${accessToken}`,
-        },
         body: formData,
       });
 
@@ -198,12 +190,12 @@ export function EventEditor() {
                   onChange={handleImageUpload}
                   className="hidden"
                   id="event-image-upload"
-                  disabled={uploading || !accessToken}
+                  disabled={uploading}
                 />
                 <label
                   htmlFor="event-image-upload"
                   className={`px-4 py-2 rounded-lg font-medium transition-colors inline-flex items-center gap-2 cursor-pointer ${
-                    uploading || !accessToken
+                    uploading
                       ? 'bg-gray-300 text-white cursor-not-allowed'
                       : 'bg-primary text-primary-foreground hover:bg-primary/90'
                   }`}
@@ -226,11 +218,6 @@ export function EventEditor() {
                   </button>
                 )}
               </div>
-              {!accessToken && (
-                <p className="text-sm text-amber-700">
-                  Du må være innlogget for å laste opp bilder.
-                </p>
-              )}
               <input
                 type="url"
                 value={image}

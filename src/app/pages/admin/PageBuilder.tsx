@@ -3,10 +3,8 @@ import { DndProvider, useDrag, useDrop } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import { GripVertical, Save, Loader, RefreshCw, Plus } from 'lucide-react';
 import { useData, PageId, PageLayout, PageSection, PageSectionType } from '../../context/DataContext';
-import { useAuth } from '../../context/AuthContext';
 import { SectionContent } from '../../components/pagebuilder/SectionContent';
 import { Switch } from '../../components/ui/switch';
-import { publicAnonKey } from '/utils/supabase/info';
 import { fetchFunctionApi } from '../../lib/functionApi';
 
 type DragItem = { id: string; index: number };
@@ -226,7 +224,6 @@ function SectionFrame({
 
 export function PageBuilder() {
   const { pages, updatePage, articles, events, loading } = useData();
-  const { getAccessToken } = useAuth();
   const [pageId, setPageId] = useState<PageId>('home');
   const [draft, setDraft] = useState<PageLayout | null>(null);
   const [selectedAddType, setSelectedAddType] = useState<PageSectionType | null>('slideshow');
@@ -339,20 +336,11 @@ export function PageBuilder() {
   const addableSectionOptions = sectionOptionsByPage[pageId];
 
   const uploadImage = async (file: File) => {
-    const token = await getAccessToken();
-    if (!token) {
-      throw new Error('Du må være innlogget for å laste opp bilder.');
-    }
-
     const formData = new FormData();
     formData.append('file', file);
 
     const response = await fetchFunctionApi('/upload/image', {
       method: 'POST',
-      headers: {
-        apikey: publicAnonKey,
-        Authorization: `Bearer ${token}`,
-      },
       body: formData,
     });
 
@@ -408,8 +396,8 @@ export function PageBuilder() {
       <div className="bg-yellow-50 border border-yellow-200 rounded-xl p-6">
         <h2 className="text-xl mb-2">Sidebygger er ikke tilgjengelig ennå</h2>
         <p className="text-gray-700">
-          Frontend er oppdatert, men Supabase Edge Function mangler fortsatt `/pages/:id`-endepunktene.
-          Deploy backend-endringene for å aktivere visuell sidebygging.
+          Backend-en mangler fortsatt `/pages/:id`-endepunktene.
+          Deploy den nye app-serveren for å aktivere visuell sidebygging.
         </p>
       </div>
     );

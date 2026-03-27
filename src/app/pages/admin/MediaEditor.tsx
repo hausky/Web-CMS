@@ -2,8 +2,6 @@ import { useState } from 'react';
 import { useNavigate, useParams, Link } from 'react-router';
 import { useData } from '../../context/DataContext';
 import { ArrowLeft, Save, Eye, Upload, Loader, X } from 'lucide-react';
-import { useAuth } from '../../context/AuthContext';
-import { publicAnonKey } from '/utils/supabase/info';
 import { ImageWithFallback } from '../../components/figma/ImageWithFallback';
 import { fetchFunctionApi } from '../../lib/functionApi';
 import { getSpotifyEmbedUrl, getYouTubeEmbedUrl } from '../../lib/mediaUrls';
@@ -12,8 +10,6 @@ export function MediaEditor() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { media, addMedia, updateMedia } = useData();
-  const { accessToken } = useAuth();
-  
   const existingMedia = id ? media.find(m => m.id === id) : null;
   
   const [title, setTitle] = useState(existingMedia?.title || '');
@@ -47,7 +43,7 @@ export function MediaEditor() {
   })();
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || e.target.files.length === 0 || !accessToken) {
+    if (!e.target.files || e.target.files.length === 0) {
       return;
     }
 
@@ -61,10 +57,6 @@ export function MediaEditor() {
 
       const response = await fetchFunctionApi('/upload/image', {
         method: 'POST',
-        headers: {
-          'apikey': publicAnonKey,
-          'Authorization': `Bearer ${accessToken}`,
-        },
         body: formData,
       });
 
